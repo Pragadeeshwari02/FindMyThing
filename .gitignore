@@ -1,0 +1,22 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment secrets
+.env
+.env.*
+
+# Model weights
+*.pt
+*.pth
+
+# Dataset files
+datasets/raw/
+datasets/processed/
+
+# Storage
+storage/*
+!storage/.gitkeep

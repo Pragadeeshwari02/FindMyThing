@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+ultralytics
+opencv-python
+numpy
+pymongo
+python-dotenv
+pydantic
+pytest
+httpx

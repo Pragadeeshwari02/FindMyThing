@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FindMyThing is an AI visual memory system that remembers where your things were last seen.">
+    <title>FindMyThing | Visual Memory AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ================= NAVIGATION ================= -->
+<header class="site-header" id="top">
+    <nav class="nav">
+        <a href="#home" class="brand" aria-label="FindMyThing home">
+            <span class="logo">◉</span>
+            <span class="brand-text">
+                <strong>FindMyThing</strong>
+                <small>AI visual memory</small>
+            </span>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+            <span></span><span></span><span></span>
+        </button>
+
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home" class="nav-link">Home</a></li>
+            <li><a href="#live" class="nav-link">Live Vision</a></li>
+            <li><a href="#search" class="nav-link">Find Object</a></li>
+            <li><a href="#memory" class="nav-link">Memory</a></li>
+            <li><a href="#about" class="nav-link">About Project</a></li>
+            <li><a href="#developer" class="nav-link">Developer</a></li>
+            <li><a href="#contact" class="nav-link nav-cta">Contact</a></li>
+        </ul>
+
+        <span id="status" class="status">● Offline</span>
+    </nav>
+</header>
+
+<main>
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="home">
+        <div class="hero-copy">
+            <p class="eyebrow">Your world, remembered</p>
+            <h1>Never lose track of your things.</h1>
+            <p class="hero-sub">
+                FindMyThing watches your camera feed, recognises everyday objects and remembers
+                where each one was last seen, so "where did I leave my phone?" has an answer.
+            </p>
+            <div class="hero-actions">
+                <a href="#live" class="btn btn-primary">Start detecting</a>
+                <a href="#about" class="btn btn-ghost">How it works</a>
+            </div>
+            <ul class="hero-points">
+                <li>Real-time detection</li>
+                <li>Persistent tracking IDs</li>
+                <li>Searchable memory</li>
+            </ul>
+        </div>
+
+        <div class="hero-card" aria-hidden="true">
+            <div class="mock-frame">
+                <span class="mock-box mock-box-a"><em>cell phone #3</em></span>
+                <span class="mock-box mock-box-b"><em>bottle #7</em></span>
+                <span class="mock-box mock-box-c"><em>laptop #1</em></span>
+                <div class="mock-scan"></div>
+            </div>
+            <div class="mock-caption">
+                <span class="dot"></span> Last seen: cell phone, desk, 2 minutes ago
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FEATURES ================= -->
+    <section class="section" id="features">
+        <div class="section-head">
+            <h2>Built to remember what you see</h2>
+            <p>Four capabilities work together to turn a plain webcam into a memory for your space.</p>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature">
+                <span class="feature-icon">◎</span>
+                <h3>Live object detection</h3>
+                <p>Frames stream to the AI model over WebSocket and come back with labelled boxes and confidence scores.</p>
+            </article>
+            <article class="feature">
+                <span class="feature-icon">⇆</span>
+                <h3>Object tracking</h3>
+                <p>Each object gets a tracking ID, so the same bottle stays the same bottle from frame to frame.</p>
+            </article>
+            <article class="feature">
+                <span class="feature-icon">▤</span>
+                <h3>Visual memory</h3>
+                <p>The last position and time of every object is stored, ready to be looked up later.</p>
+            </article>
+            <article class="feature">
+                <span class="feature-icon">⌕</span>
+                <h3>Instant search</h3>
+                <p>Type an object name and get its last seen position, tracking ID and timestamp.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- ================= LIVE VISION ================= -->
+    <section class="section" id="live">
+        <div class="section-head">
+            <h2>Live vision</h2>
+            <p>Start your camera and watch detections appear in real time.</p>
+        </div>
+
+        <div class="dashboard">
+            <div class="panel camera-panel">
+                <div class="panel-heading">
+                    <h3>Camera feed</h3>
+                    <span>Real-time detection</span>
+                </div>
+
+                <div class="camera-area">
+                    <video id="video" autoplay playsinline muted></video>
+                    <canvas id="overlay"></canvas>
+                    <div id="camera-message">Camera is not started</div>
+                </div>
+
+                <div class="actions">
+                    <button id="startBtn">Start Camera</button>
+                    <button id="stopBtn" class="secondary">Stop Camera</button>
+                    <span class="session-time">Session <b id="sessionTime">00:00</b></span>
+                </div>
+            </div>
+
+            <div class="panel stats-panel">
+                <div class="panel-heading">
+                    <h3>Detection summary</h3>
+                    <span>Live</span>
+                </div>
+                <div class="stat">
+                    <small>Objects currently detected</small>
+                    <h1 id="objectCount">0</h1>
+                </div>
+                <div class="stat">
+                    <small>Unique tracked IDs this session</small>
+                    <h1 id="trackCount">0</h1>
+                </div>
+                <div class="stat">
+                    <small>Memory records</small>
+                    <h1 id="memoryCount">0</h1>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SEARCH ================= -->
+    <section class="section" id="search">
+        <div class="panel search-panel">
+            <div class="panel-heading">
+                <h3>Find an object</h3>
+                <span>Search visual memory</span>
+            </div>
+            <div class="search-box">
+                <input id="searchInput" placeholder="Try: cell phone, bottle, laptop..." autocomplete="off">
+                <button id="searchBtn">Search</button>
+            </div>
+            <div class="chips" id="quickChips">
+                <button type="button" class="chip" data-q="cell phone">cell phone</button>
+                <button type="button" class="chip" data-q="bottle">bottle</button>
+                <button type="button" class="chip" data-q="laptop">laptop</button>
+                <button type="button" class="chip" data-q="cup">cup</button>
+                <button type="button" class="chip" data-q="book">book</button>
+                <button type="button" class="chip" data-q="backpack">backpack</button>
+            </div>
+            <div id="searchResult"></div>
+        </div>
+    </section>
+
+    <!-- ================= MEMORY / FEEDS ================= -->
+    <section class="section" id="memory">
+        <div class="section-head">
+            <h2>Detections and memory</h2>
+            <p>What the camera sees now, what the system remembers, and what changed recently.</p>
+        </div>
+
+        <div class="feeds">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3>Current objects</h3>
+                    <span>Detection feed</span>
+                </div>
+                <div id="detections" class="object-list">
+                    <p>Start your camera to detect objects.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3>Visual memory</h3>
+                    <span>Last seen records</span>
+                </div>
+                <div id="memories" class="object-list">
+                    <p>No memories yet.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3>Event timeline</h3>
+                    <span>Recent sightings</span>
+                </div>
+                <div id="events" class="object-list">
+                    <p>No events yet.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ABOUT PROJECT ================= -->
+    <section class="section" id="about">
+        <div class="section-head">
+            <h2>About the project</h2>
+            <p>
+                FindMyThing is an AI visual memory system. It solves a small but constant problem:
+                forgetting where everyday objects were left.
+            </p>
+        </div>
+
+        <div class="about-grid">
+            <div class="panel about-text">
+                <h3>The idea</h3>
+                <p>
+                    Instead of searching a room by hand, you let the camera do the watching. The system detects
+                    objects, tracks them across frames and stores their last known position and time.
+                    When you search for an item, it answers with where and when it was last seen.
+                </p>
+                <p>
+                    Video frames are processed by the backend model, so the project works as a complete
+                    pipeline: browser, WebSocket, detection, tracking, memory and search.
+                </p>
+
+                <h3>Where it can help</h3>
+                <ul class="check-list">
+                    <li>Finding misplaced phones, keys, bottles and laptops at home or in the office</li>
+                    <li>Keeping an eye on shared equipment in labs and workshops</li>
+                    <li>Assisting people who often forget where they keep daily items</li>
+                    <li>A base for smart inventory and surveillance-style analytics</li>
+                </ul>
+            </div>
+
+            <div class="panel about-flow">
+                <h3>How it works</h3>
+                <ol class="steps">
+                    <li>
+                        <b>Capture</b>
+                        <span>The browser reads your camera and sends a compressed frame about every 0.4 seconds.</span>
+                    </li>
+                    <li>
+                        <b>Detect</b>
+                        <span>The backend model finds objects and returns boxes, names and confidence.</span>
+                    </li>
+                    <li>
+                        <b>Track</b>
+                        <span>Every object receives a tracking ID that follows it between frames.</span>
+                    </li>
+                    <li>
+                        <b>Remember</b>
+                        <span>Last position and time are saved, and searching returns them instantly.</span>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="panel tech-panel">
+            <div class="panel-heading">
+                <h3>Technology used</h3>
+                <span>Stack</span>
+            </div>
+            <div class="tech-list">
+                <span class="tag">Python</span>
+                <span class="tag">Django</span>
+                <span class="tag">WebSockets</span>
+                <span class="tag">REST API</span>
+                <span class="tag">Computer Vision</span>
+                <span class="tag">Object Tracking</span>
+                <span class="tag">JavaScript</span>
+                <span class="tag">HTML5 Canvas</span>
+                <span class="tag">CSS3</span>
+                <span class="tag">getUserMedia</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= DEVELOPER ================= -->
+    <section class="section" id="developer">
+        <div class="section-head">
+            <h2>Meet the developer</h2>
+            <p>The person behind FindMyThing.</p>
+        </div>
+
+        <div class="dev-card">
+            <div class="dev-avatar" aria-hidden="true">PR</div>
+
+            <div class="dev-info">
+                <h3>Pragadeeshwari R R</h3>
+                <p class="dev-role">Software Developer at AIforBusiness</p>
+                <p class="dev-edu">Final year B.E. Computer Science and Engineering student</p>
+                <p class="dev-bio">
+                    I build AI-powered products that solve everyday problems. FindMyThing combines
+                    computer vision, real-time streaming and a clean interface into one working system.
+                </p>
+
+                <div class="dev-links">
+                    <a class="btn btn-primary" href="https://github.com/Pragadeeshwari02" target="_blank" rel="noopener">GitHub profile</a>
+                    <a class="btn btn-ghost" href="mailto:pragadeeshwarirajkumar@gmail.com">Send an email</a>
+                </div>
+            </div>
+
+            <ul class="dev-facts">
+                <li><b>Role</b><span>Software Developer</span></li>
+                <li><b>Company</b><span>AIforBusiness</span></li>
+                <li><b>Study</b><span>B.E. CSE, final year</span></li>
+                <li><b>GitHub</b><span>Pragadeeshwari02</span></li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+    <section class="section" id="contact">
+        <div class="section-head">
+            <h2>Contact the developer</h2>
+            <p>Questions, feedback or collaboration ideas are welcome.</p>
+        </div>
+
+        <div class="contact-grid">
+            <div class="panel contact-info">
+                <h3>Get in touch</h3>
+
+                <div class="contact-row">
+                    <span class="contact-icon">✉</span>
+                    <div>
+                        <small>Email</small>
+                        <a href="mailto:pragadeeshwarirajkumar@gmail.com">pragadeeshwarirajkumar@gmail.com</a>
+                    </div>
+                </div>
+
+                <div class="contact-row">
+                    <span class="contact-icon">⌥</span>
+                    <div>
+                        <small>GitHub</small>
+                        <a href="https://github.com/Pragadeeshwari02" target="_blank" rel="noopener">github.com/Pragadeeshwari02</a>
+                    </div>
+                </div>
+
+                <div class="contact-row">
+                    <span class="contact-icon">▣</span>
+                    <div>
+                        <small>Company</small>
+                        <span>AIforBusiness</span>
+                    </div>
+                </div>
+
+                <button type="button" class="secondary copy-btn" id="copyEmail">Copy email address</button>
+            </div>
+
+            <div class="panel contact-form-panel">
+                <h3>Send a message</h3>
+                <form id="contactForm" class="contact-form" novalidate>
+                    <label for="cName">Your name</label>
+                    <input id="cName" type="text" placeholder="Your name" required>
+
+                    <label for="cEmail">Your email</label>
+                    <input id="cEmail" type="email" placeholder="you@example.com" required>
+
+                    <label for="cMessage">Message</label>
+                    <textarea id="cMessage" rows="5" placeholder="How can I help?" required></textarea>
+
+                    <button type="submit">Open in email app</button>
+                    <p class="form-note" id="formNote"></p>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+    <div class="footer-grid">
+        <div>
+            <div class="brand">
+                <span class="logo">◉</span>
+                <span class="brand-text"><strong>FindMyThing</strong><small>AI visual memory</small></span>
+            </div>
+            <p class="footer-note">Detect, track and remember the objects around you.</p>
+        </div>
+
+        <div>
+            <h4>Explore</h4>
+            <a href="#live">Live Vision</a>
+            <a href="#search">Find Object</a>
+            <a href="#memory">Memory</a>
+        </div>
+
+        <div>
+            <h4>Project</h4>
+            <a href="#about">About Project</a>
+            <a href="#developer">Developer</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+        <div>
+            <h4>Connect</h4>
+            <a href="https://github.com/Pragadeeshwari02" target="_blank" rel="noopener">GitHub</a>
+            <a href="mailto:pragadeeshwarirajkumar@gmail.com">Email</a>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <span>© <span id="year">2026</span> FindMyThing. Built by Pragadeeshwari R R.</span>
+        <a href="#top">Back to top</a>
+    </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
